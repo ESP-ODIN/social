@@ -1,4 +1,4 @@
-.PHONY: run build test vet fmt swagger docker-build docker-dev
+.PHONY: run build test vet fmt swagger docker-build docker-dev lint hooks
 
 run:
 	go run ./cmd/api
@@ -31,3 +31,11 @@ docker-dev:
 		-v "$(CURDIR)":/app \
 		-v /app/tmp \
 		social-api
+
+# Lint (golangci-lint v2, config dans .golangci.yml). Voir docs/PIPELINE.md.
+lint:
+	golangci-lint run ./...
+
+# Active les hooks git du repo (lint + tests avant chaque push).
+hooks:
+	git config core.hooksPath .githooks

@@ -32,7 +32,7 @@ import (
 // @name						Authorization
 // @description				JWT issued by Auth, sent as "Bearer <token>".
 func main() {
-	godotenv.Load()
+	_ = godotenv.Load() // .env optionnel : absent en Docker/CI, les variables viennent alors de l'environnement
 	if err := run(); err != nil {
 		slog.Error("API stopped", "error", err)
 		os.Exit(1)
