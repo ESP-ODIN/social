@@ -325,6 +325,22 @@ List the authenticated user's bookmarks.
 
 ---
 
+## GET /api/v1/profiles/me (authenticated)
+
+Get the authenticated user's profile.
+
+**Responses:**
+
+| Status | Description |
+| --- | --- |
+| `200 OK` | Returns the profile. |
+| `400 Bad Request` | Invalid user ID in JWT. |
+| `401 Unauthorized` | Missing or invalid JWT. |
+| `404 Not Found` | Profile not created yet. |
+| `500 Internal Server Error` | Unexpected error (logged server-side). |
+
+---
+
 ## GET /health
 
 Health check.

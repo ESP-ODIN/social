@@ -74,7 +74,7 @@ func TestDeleteCommentRoute(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			repo := &deletingCommentRepository{commentRepositoryStub: commentRepositoryStub{comment: model.Comment{ID: commentID, PostID: postID, AuthorID: author.String(), ParentID: tc.parent}, err: tc.err}, postAuthorID: postAuthor.String()}
-			routes := New(fakePinger{}, nil, nil, serviceimpl.NewCommentService(repo), nil, nil, nil, a.Authenticator)
+			routes := New(fakePinger{}, nil, nil, serviceimpl.NewCommentService(repo), nil, nil, nil, nil, a.Authenticator)
 			request := func() *httptest.ResponseRecorder {
 				req := httptest.NewRequest(http.MethodDelete, "/api/v1/posts/"+tc.postID+"/comments/"+tc.commentID, nil)
 				if tc.token != "" {
@@ -106,7 +106,7 @@ func TestDeleteCommentRoute(t *testing.T) {
 func TestDeleteCommentSwagger(t *testing.T) {
 	a := testutil.NewAuth(t)
 	rec := httptest.NewRecorder()
-	New(fakePinger{}, nil, nil, nil, nil, nil, nil, a.Authenticator).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/swagger/doc.json", nil))
+	New(fakePinger{}, nil, nil, nil, nil, nil, nil, nil, a.Authenticator).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/swagger/doc.json", nil))
 	var spec struct {
 		Paths map[string]map[string]struct {
 			Responses map[string]json.RawMessage `json:"responses"`
