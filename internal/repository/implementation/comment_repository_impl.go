@@ -12,9 +12,14 @@ type transactionBeginner interface {
 }
 
 type postgresCommentRepository struct {
-	db transactionBeginner
+	db commentDatabase
 }
 
-func NewCommentRepository(db transactionBeginner) repository.CommentRepository {
+type commentDatabase interface {
+	transactionBeginner
+	queryRower
+}
+
+func NewCommentRepository(db commentDatabase) repository.CommentRepository {
 	return &postgresCommentRepository{db: db}
 }
