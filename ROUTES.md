@@ -1,0 +1,237 @@
+# API Routes
+
+All authenticated routes require a valid JWT issued by the Auth service, sent as `Authorization: Bearer <token>`. The JWT is validated against the Auth service's JWKS endpoint.
+
+Swagger UI is available at `/swagger/index.html` when the server is running.
+
+---
+
+## POST /api/v1/posts (authenticated)
+
+Create a post authored by the authenticated user.
+
+**Request body:**
+
+| Field | Type | Rules |
+| --- | --- | --- |
+| `content` | string | Required. Non-empty. |
+| `media_url` | string | Optional. At most 255 characters. |
+
+**Responses:**
+
+| Status | Description |
+| --- | --- |
+| `201 Created` | Returns the created post. `Location` header points to the new resource. |
+| `400 Bad Request` | Missing or invalid field, unknown fields, or multiple JSON objects. |
+| `401 Unauthorized` | Missing or invalid JWT. |
+| `413 Request Entity Too Large` | Body exceeds 1 MiB. |
+| `500 Internal Server Error` | Unexpected error (logged server-side). |
+
+---
+
+## GET /api/v1/posts/{id} (authenticated)
+
+Get a post by ID. Any authenticated user can read it.
+
+**Path parameters:**
+
+| Param | Type | Rules |
+| --- | --- | --- |
+| `id` | string | Required. Valid non-nil UUID. |
+
+**Responses:**
+
+| Status | Description |
+| --- | --- |
+| `200 OK` | Returns the post. |
+| `400 Bad Request` | Invalid post ID format. |
+| `401 Unauthorized` | Missing or invalid JWT. |
+| `404 Not Found` | Post does not exist. |
+| `500 Internal Server Error` | Unexpected error (logged server-side). |
+
+---
+
+## GET /api/v1/users/{userId}/posts (authenticated)
+
+Get all posts authored by a user, newest first.
+
+**Path parameters:**
+
+| Param | Type | Rules |
+| --- | --- | --- |
+| `userId` | string | Required. Valid non-nil UUID. |
+
+**Responses:**
+
+| Status | Description |
+| --- | --- |
+| `200 OK` | Returns an array of posts (empty array if none). |
+| `400 Bad Request` | Invalid user ID format. |
+| `401 Unauthorized` | Missing or invalid JWT. |
+| `500 Internal Server Error` | Unexpected error (logged server-side). |
+
+---
+
+## DELETE /api/v1/posts/{id} (authenticated)
+
+Permanently delete a post. Only its author can delete it.
+
+**Path parameters:**
+
+| Param | Type | Rules |
+| --- | --- | --- |
+| `id` | string | Required. Valid non-nil UUID. |
+
+**Responses:**
+
+| Status | Description |
+| --- | --- |
+| `204 No Content` | Post deleted. |
+| `400 Bad Request` | Invalid post ID format. |
+| `401 Unauthorized` | Missing or invalid JWT. |
+| `403 Forbidden` | Authenticated user is not the post author. |
+| `404 Not Found` | Post does not exist. |
+| `500 Internal Server Error` | Unexpected error (logged server-side). |
+
+---
+
+## POST /api/v1/posts/{postId}/likes (authenticated)
+
+Like a post.
+
+**Path parameters:**
+
+| Param | Type | Rules |
+| --- | --- | --- |
+| `postId` | string | Required. Valid non-nil UUID. |
+
+**Responses:**
+
+| Status | Description |
+| --- | --- |
+| `201 Created` | Returns the created like. |
+| `400 Bad Request` | Invalid post ID format. |
+| `401 Unauthorized` | Missing or invalid JWT. |
+| `404 Not Found` | Post does not exist. |
+| `409 Conflict` | User already liked this post. |
+| `500 Internal Server Error` | Unexpected error (logged server-side). |
+
+---
+
+## GET /api/v1/posts/{postId}/likes (authenticated)
+
+Get all likes on a post, newest first.
+
+**Path parameters:**
+
+| Param | Type | Rules |
+| --- | --- | --- |
+| `postId` | string | Required. Valid non-nil UUID. |
+
+**Responses:**
+
+| Status | Description |
+| --- | --- |
+| `200 OK` | Returns an array of likes (empty array if none). |
+| `400 Bad Request` | Invalid post ID format. |
+| `401 Unauthorized` | Missing or invalid JWT. |
+| `500 Internal Server Error` | Unexpected error (logged server-side). |
+
+---
+
+## DELETE /api/v1/posts/{postId}/likes (authenticated)
+
+Remove the authenticated user's like from a post.
+
+**Path parameters:**
+
+| Param | Type | Rules |
+| --- | --- | --- |
+| `postId` | string | Required. Valid non-nil UUID. |
+
+**Responses:**
+
+| Status | Description |
+| --- | --- |
+| `204 No Content` | Like removed. |
+| `400 Bad Request` | Invalid post ID format. |
+| `401 Unauthorized` | Missing or invalid JWT. |
+| `404 Not Found` | Like not found (user hadn't liked this post). |
+| `500 Internal Server Error` | Unexpected error (logged server-side). |
+
+---
+
+## POST /api/v1/posts/{postId}/comments (authenticated)
+
+Create a comment on a post.
+
+**Path parameters:**
+
+| Param | Type | Rules |
+| --- | --- | --- |
+| `postId` | string | Required. Valid non-nil UUID. |
+
+**Request body:**
+
+| Field | Type | Rules |
+| --- | --- | --- |
+| `content` | string | Required. 1–2000 characters. |
+
+**Responses:**
+
+| Status | Description |
+| --- | --- |
+| `201 Created` | Returns the created comment. |
+| `400 Bad Request` | Invalid post ID, missing/invalid content, unknown fields, or multiple JSON objects. |
+| `401 Unauthorized` | Missing or invalid JWT. |
+| `404 Not Found` | Post does not exist. |
+| `413 Request Entity Too Large` | Body exceeds 1 MiB. |
+| `500 Internal Server Error` | Unexpected error (logged server-side). |
+
+---
+
+## POST /api/v1/posts/{postId}/bookmarks (authenticated)
+
+Bookmark a post for the authenticated user.
+
+**Path parameters:**
+
+| Param | Type | Rules |
+| --- | --- | --- |
+| `postId` | string | Required. Valid non-nil UUID. |
+
+**Responses:**
+
+| Status | Description |
+| --- | --- |
+| `201 Created` | Returns the created bookmark. |
+| `400 Bad Request` | Invalid post ID format. |
+| `401 Unauthorized` | Missing or invalid JWT. |
+| `404 Not Found` | Post does not exist. |
+| `409 Conflict` | User already bookmarked this post. |
+| `500 Internal Server Error` | Unexpected error (logged server-side). |
+
+---
+
+## GET /health
+
+Health check.
+
+**Responses:**
+
+| Status | Description |
+| --- | --- |
+| `200 OK` | `{ "status": "ok" }` |
+
+---
+
+## GET /ready
+
+Readiness check (verifies database connectivity).
+
+**Responses:**
+
+| Status | Description |
+| --- | --- |
+| `200 OK` | `{ "status": "ok" }` |
+| `503 Service Unavailable` | `{ "status": "unavailable" }` |
