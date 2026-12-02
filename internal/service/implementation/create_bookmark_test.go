@@ -24,6 +24,10 @@ func (r *fakeBookmarkRepo) Create(_ context.Context, b model.Bookmark) (model.Bo
 	return b, nil
 }
 
+func (r *fakeBookmarkRepo) Delete(_ context.Context, _, _ string) error {
+	return r.err
+}
+
 func TestBookmarkService_Create_Success(t *testing.T) {
 	repo := &fakeBookmarkRepo{}
 	svc := NewBookmarkService(repo)

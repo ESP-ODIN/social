@@ -23,6 +23,10 @@ func (f *fakeBookmarkService) Create(_ context.Context, _ string, _ uuid.UUID) (
 	return f.bookmark, f.err
 }
 
+func (f *fakeBookmarkService) Delete(_ context.Context, _ string, _ uuid.UUID) error {
+	return f.err
+}
+
 func TestCreateBookmark(t *testing.T) {
 	a := testutil.NewAuth(t)
 	userID := uuid.New()
