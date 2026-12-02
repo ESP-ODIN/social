@@ -1,5 +1,15 @@
 basePath: /
 definitions:
+  dto.CreateCommentRequest:
+    properties:
+      content:
+        example: Hello
+        maxLength: 2000
+        minLength: 1
+        type: string
+    required:
+    - content
+    type: object
   dto.CreatePostRequest:
     properties:
       content:
@@ -22,6 +32,29 @@ definitions:
     properties:
       status:
         example: ok
+        type: string
+    type: object
+  model.Comment:
+    properties:
+      author_id:
+        format: uuid
+        type: string
+      content:
+        type: string
+      created_at:
+        format: date-time
+        type: string
+      id:
+        format: uuid
+        type: string
+      parent_id:
+        format: uuid
+        type: string
+      post_id:
+        format: uuid
+        type: string
+      updated_at:
+        format: date-time
         type: string
     type: object
   model.Like:
@@ -193,6 +226,57 @@ paths:
       summary: Get a post
       tags:
       - posts
+  /api/v1/posts/{postId}/comments:
+    post:
+      consumes:
+      - application/json
+      description: Creates a comment using the JWT identity and notifies the post
+        author unless commenting on their own post.
+      parameters:
+      - description: Post ID
+        format: uuid
+        in: path
+        name: postId
+        required: true
+        type: string
+      - description: Comment to create
+        in: body
+        name: comment
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateCommentRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.Comment'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            type: string
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create a comment
+      tags:
+      - comments
   /api/v1/posts/{postId}/likes:
     delete:
       description: Removes the authenticated user's like from a post.

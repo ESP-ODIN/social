@@ -1,0 +1,14 @@
+package router
+
+import (
+	"net/http"
+
+	"github.com/ESP-ODIN/authkit-go"
+
+	"social/internal/handler"
+	"social/internal/service"
+)
+
+func registerCommentRoutes(mux *http.ServeMux, comments service.CommentService, authenticator *authkit.Authenticator) {
+	mux.Handle("POST /api/v1/posts/{postId}/comments", authenticator.RequireAuth(handler.CreateComment(comments)))
+}
