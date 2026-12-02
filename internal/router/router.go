@@ -8,7 +8,7 @@ import (
 	"social/internal/service"
 )
 
-func New(db handler.Pinger, posts service.PostService, likes service.LikeService, comments service.CommentService, authenticator *authkit.Authenticator) http.Handler {
+func New(db handler.Pinger, posts service.PostService, likes service.LikeService, comments service.CommentService, bookmarks service.BookmarkService, authenticator *authkit.Authenticator) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", handler.Health)
 	mux.HandleFunc("GET /ready", handler.Ready(db))
@@ -18,6 +18,7 @@ func New(db handler.Pinger, posts service.PostService, likes service.LikeService
 	registerDeletePostRoutes(mux, posts, authenticator)
 	registerLikeRoutes(mux, likes, authenticator)
 	registerCommentRoutes(mux, comments, authenticator)
+	registerBookmarkRoutes(mux, bookmarks, authenticator)
 	registerSwaggerRoutes(mux)
 	return mux
 }
