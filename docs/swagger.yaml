@@ -34,6 +34,16 @@ definitions:
         example: ok
         type: string
     type: object
+  dto.UpdateCommentRequest:
+    properties:
+      content:
+        example: Updated comment
+        maxLength: 2000
+        minLength: 1
+        type: string
+    required:
+    - content
+    type: object
   model.Comment:
     properties:
       author_id:
@@ -354,6 +364,67 @@ paths:
       security:
       - BearerAuth: []
       summary: Create a comment
+      tags:
+      - comments
+  /api/v1/posts/{postId}/comments/{commentId}:
+    patch:
+      consumes:
+      - application/json
+      description: Updates content and updated_at. Only the comment author may update
+        it.
+      parameters:
+      - description: Post ID
+        format: uuid
+        in: path
+        name: postId
+        required: true
+        type: string
+      - description: Comment ID
+        format: uuid
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: Comment to update
+        in: body
+        name: comment
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateCommentRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.Comment'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            type: string
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update a comment
       tags:
       - comments
   /api/v1/posts/{postId}/likes:

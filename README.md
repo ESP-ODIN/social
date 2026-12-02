@@ -124,6 +124,30 @@ deleting the same post again returns 404.
 
 ## API routes
 
+### Update a comment (ODIN-276)
+
+`PATCH /api/v1/posts/{postId}/comments/{commentId}` requires a valid Auth JWT.
+Only the comment author may update its content, including for a reply. The body
+is `{"content":"Updated comment"}` with 1 to 2000 Unicode characters, using the
+same validation as comment creation. Unknown fields are rejected.
+
+```powershell
+$body = @{ content = 'Commentaire modifie' } | ConvertTo-Json
+Invoke-RestMethod -Method Patch -Uri "http://localhost:8090/api/v1/posts/$($post.id)/comments/$commentId" -Headers @{ Authorization = "Bearer $token" } -ContentType 'application/json' -Body $body
+```
+
+Success returns `200` with the updated comment and a refreshed `updated_at`.
+The ID, post, author, creation date and parent are preserved. No notification is
+created. Invalid or zero UUIDs, invalid content or malformed JSON return `400`;
+missing or invalid authentication returns `401`; another author receives `403`.
+A missing comment or a comment belonging to a different post returns `404`,
+including when the caller is not its author. Bodies exceeding 1 MiB return `413`,
+and unexpected storage errors return `500`.
+
+In Swagger, authorize with `Bearer <token>`, open the PATCH endpoint, enter both
+UUIDs and the new content, then execute. Test with the author's token, another
+user's token, and a different post UUID to verify `200`, `403`, and `404`.
+
 ### List comments on a post (ODIN-275)
 
 `GET /api/v1/posts/{postId}/comments` requires a valid Auth JWT. It returns a JSON

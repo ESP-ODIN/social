@@ -12,4 +12,5 @@ import (
 func registerCommentRoutes(mux *http.ServeMux, comments service.CommentService, authenticator *authkit.Authenticator) {
 	mux.Handle("POST /api/v1/posts/{postId}/comments", authenticator.RequireAuth(handler.CreateComment(comments)))
 	mux.Handle("GET /api/v1/posts/{postId}/comments", authenticator.RequireAuth(handler.GetPostComments(comments)))
+	mux.Handle("PATCH /api/v1/posts/{postId}/comments/{commentId}", authenticator.RequireAuth(handler.UpdateComment(comments)))
 }
