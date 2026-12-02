@@ -13,4 +13,5 @@ var ErrAlreadyBookmarked = errors.New("user already bookmarked this post")
 
 type BookmarkService interface {
 	Create(ctx context.Context, postID string, userID uuid.UUID) (model.Bookmark, error)
+	Delete(ctx context.Context, postID string, userID uuid.UUID) error
 }
