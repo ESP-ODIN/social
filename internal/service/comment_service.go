@@ -15,9 +15,11 @@ var ErrInvalidCommentPagination = errors.New("limit must be between 1 and 100 an
 var ErrInvalidCommentID = errors.New("comment id must be a non-zero UUID")
 var ErrCommentNotFound = model.ErrCommentNotFound
 var ErrCommentForbidden = model.ErrCommentForbidden
+var ErrDeleteCommentForbidden = model.ErrDeleteCommentForbidden
 
 type CommentService interface {
 	Create(context.Context, string, uuid.UUID, dto.CreateCommentRequest) (model.Comment, error)
 	GetByPostID(context.Context, string, int, int) ([]model.CommentWithRepliesCount, error)
 	Update(context.Context, string, string, uuid.UUID, dto.UpdateCommentRequest) (model.Comment, error)
+	Delete(context.Context, string, string, uuid.UUID) error
 }

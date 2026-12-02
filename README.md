@@ -124,6 +124,29 @@ deleting the same post again returns 404.
 
 ## API routes
 
+### Delete a comment (ODIN-277)
+
+`DELETE /api/v1/posts/{postId}/comments/{commentId}` requires a valid Auth JWT.
+Only the comment author or the author of its post may delete it. No body is
+required. The endpoint also accepts replies, with the same authorization rules.
+
+```powershell
+Invoke-RestMethod -Method Delete -Uri "http://localhost:8090/api/v1/posts/$($post.id)/comments/$commentId" -Headers @{ Authorization = "Bearer $token" }
+```
+
+Success returns `204` with no body. Deleting a main comment automatically deletes
+its replies through the existing `ON DELETE CASCADE` constraint on `parent_id`.
+Deleting a reply preserves its parent. Invalid or zero UUIDs return `400`;
+missing or invalid authentication returns `401`; a user who is neither the
+comment author nor the post author receives `403`. A missing comment or a comment
+belonging to a different post returns `404`, as does repeating a successful
+deletion. Unexpected storage errors return `500`.
+
+In Swagger, authorize with `Bearer <token>`, open DELETE, and enter both UUIDs.
+Use separate test comments to verify deletion by the comment author and by the
+post author. A third user's token must return `403`. On a test comment with
+replies, verify that both the parent and its replies disappear after deletion.
+
 ### Update a comment (ODIN-276)
 
 `PATCH /api/v1/posts/{postId}/comments/{commentId}` requires a valid Auth JWT.
