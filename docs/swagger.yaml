@@ -245,6 +245,36 @@ paths:
       tags:
       - posts
   /api/v1/posts/{postId}/bookmarks:
+    delete:
+      description: 'Removes the post from the authenticated user''s bookmarks. Idempotent:
+        always returns 204.'
+      parameters:
+      - description: Post ID
+        format: uuid
+        in: path
+        name: postId
+        required: true
+        type: string
+      responses:
+        "204":
+          description: Bookmark removed
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Remove a bookmark
+      tags:
+      - bookmarks
     post:
       description: Adds the post to the authenticated user's bookmarks.
       parameters:

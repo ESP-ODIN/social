@@ -213,6 +213,27 @@ Bookmark a post for the authenticated user.
 
 ---
 
+## DELETE /api/v1/posts/{postId}/bookmarks (authenticated)
+
+Remove a post from the authenticated user's bookmarks. Idempotent: always returns 204 whether or not the bookmark existed.
+
+**Path parameters:**
+
+| Param | Type | Rules |
+| --- | --- | --- |
+| `postId` | string | Required. Valid non-nil UUID. |
+
+**Responses:**
+
+| Status | Description |
+| --- | --- |
+| `204 No Content` | Bookmark removed (or was already absent). |
+| `400 Bad Request` | Invalid post ID format. |
+| `401 Unauthorized` | Missing or invalid JWT. |
+| `500 Internal Server Error` | Unexpected error (logged server-side). |
+
+---
+
 ## GET /health
 
 Health check.
