@@ -9,11 +9,12 @@ import (
 )
 
 type Config struct {
-	HTTPAddr     string
-	DatabaseURL  string
-	AuthJWKSURL  string
-	AuthIssuer   string
-	AuthAudience string
+	HTTPAddr       string
+	DatabaseURL    string
+	AuthJWKSURL    string
+	AuthIssuer     string
+	AuthAudience   string
+	MarketplaceURL string
 }
 
 func Load() (Config, error) {
@@ -34,7 +35,11 @@ func Load() (Config, error) {
 	if dbURL == "" {
 		return Config{}, fmt.Errorf("DATABASE_URL is required")
 	}
-	cfg := Config{HTTPAddr: addr, DatabaseURL: dbURL, AuthJWKSURL: os.Getenv("AUTH_JWKS_URL"), AuthIssuer: os.Getenv("AUTH_ISSUER"), AuthAudience: os.Getenv("AUTH_AUDIENCE")}
+	marketplaceURL := os.Getenv("MARKETPLACE_URL")
+	if marketplaceURL == "" {
+		marketplaceURL = "http://localhost:8081"
+	}
+	cfg := Config{HTTPAddr: addr, DatabaseURL: dbURL, AuthJWKSURL: os.Getenv("AUTH_JWKS_URL"), AuthIssuer: os.Getenv("AUTH_ISSUER"), AuthAudience: os.Getenv("AUTH_AUDIENCE"), MarketplaceURL: marketplaceURL}
 	for _, entry := range []struct{ name, value string }{
 		{"AUTH_JWKS_URL", cfg.AuthJWKSURL}, {"AUTH_ISSUER", cfg.AuthIssuer}, {"AUTH_AUDIENCE", cfg.AuthAudience},
 	} {
