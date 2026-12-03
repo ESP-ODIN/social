@@ -13,8 +13,7 @@ import (
 )
 
 type fakeReportRepo struct {
-	report model.Report
-	err    error
+	err error
 }
 
 func (r *fakeReportRepo) Create(_ context.Context, rep model.Report) (model.Report, error) {
