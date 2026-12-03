@@ -124,6 +124,82 @@ deleting the same post again returns 404.
 
 ## API routes
 
+### Delete a comment (ODIN-277)
+
+`DELETE /api/v1/posts/{postId}/comments/{commentId}` requires a valid Auth JWT.
+Only the comment author or the author of its post may delete it. No body is
+required. The endpoint also accepts replies, with the same authorization rules.
+
+```powershell
+Invoke-RestMethod -Method Delete -Uri "http://localhost:8090/api/v1/posts/$($post.id)/comments/$commentId" -Headers @{ Authorization = "Bearer $token" }
+```
+
+Success returns `204` with no body. Deleting a main comment automatically deletes
+its replies through the existing `ON DELETE CASCADE` constraint on `parent_id`.
+Deleting a reply preserves its parent. Invalid or zero UUIDs return `400`;
+missing or invalid authentication returns `401`; a user who is neither the
+comment author nor the post author receives `403`. A missing comment or a comment
+belonging to a different post returns `404`, as does repeating a successful
+deletion. Unexpected storage errors return `500`.
+
+In Swagger, authorize with `Bearer <token>`, open DELETE, and enter both UUIDs.
+Use separate test comments to verify deletion by the comment author and by the
+post author. A third user's token must return `403`. On a test comment with
+replies, verify that both the parent and its replies disappear after deletion.
+
+### Update a comment (ODIN-276)
+
+`PATCH /api/v1/posts/{postId}/comments/{commentId}` requires a valid Auth JWT.
+Only the comment author may update its content, including for a reply. The body
+is `{"content":"Updated comment"}` with 1 to 2000 Unicode characters, using the
+same validation as comment creation. Unknown fields are rejected.
+
+```powershell
+$body = @{ content = 'Commentaire modifie' } | ConvertTo-Json
+Invoke-RestMethod -Method Patch -Uri "http://localhost:8090/api/v1/posts/$($post.id)/comments/$commentId" -Headers @{ Authorization = "Bearer $token" } -ContentType 'application/json' -Body $body
+```
+
+Success returns `200` with the updated comment and a refreshed `updated_at`.
+The ID, post, author, creation date and parent are preserved. No notification is
+created. Invalid or zero UUIDs, invalid content or malformed JSON return `400`;
+missing or invalid authentication returns `401`; another author receives `403`.
+A missing comment or a comment belonging to a different post returns `404`,
+including when the caller is not its author. Bodies exceeding 1 MiB return `413`,
+and unexpected storage errors return `500`.
+
+In Swagger, authorize with `Bearer <token>`, open the PATCH endpoint, enter both
+UUIDs and the new content, then execute. Test with the author's token, another
+user's token, and a different post UUID to verify `200`, `403`, and `404`.
+
+### List comments on a post (ODIN-275)
+
+`GET /api/v1/posts/{postId}/comments` requires a valid Auth JWT. It returns a JSON
+array of top-level comments (`parent_id IS NULL`), oldest first. Equal timestamps
+are ordered by comment ID. Each item includes the existing comment fields and
+`replies_count`, the number of direct replies; replies themselves are not included.
+
+| Query parameter | Default | Accepted values |
+| --- | --- | --- |
+| `limit` | `20` | Integer from 1 to 100 |
+| `offset` | `0` | Non-negative integer |
+
+For example, with Social listening on port 8090:
+
+```powershell
+Invoke-RestMethod -Method Get -Uri "http://localhost:8090/api/v1/posts/$($post.id)/comments?limit=20&offset=0" -Headers @{ Authorization = "Bearer $token" }
+```
+
+Use `offset=20` for the next page with the same limit. An existing post with no
+comments, or an offset beyond the last comment, returns `200` with `[]`.
+An unknown post returns `404`, even for an empty page. Invalid or zero post UUIDs,
+invalid pagination values (including explicitly empty values) return `400`;
+missing or invalid authentication returns `401`; unexpected storage errors return
+`500`. This endpoint performs no database writes.
+
+In Swagger (`/swagger/index.html`), authorize with `Bearer <token>`, open
+`GET /api/v1/posts/{postId}/comments`, and supply the post UUID and optional
+pagination values. The response is a plain array, without pagination metadata.
+
 See [docs/ROUTES.md](docs/ROUTES.md) for the full list of available endpoints.
 
 ## API documentation (Swagger)
