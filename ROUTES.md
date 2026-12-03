@@ -234,6 +234,37 @@ Remove a post from the authenticated user's bookmarks. Idempotent: always return
 
 ---
 
+## POST /api/v1/posts/{postId}/reports (authenticated)
+
+Report a post. A user can only report a given post once.
+
+**Path parameters:**
+
+| Param | Type | Rules |
+| --- | --- | --- |
+| `postId` | string | Required. Valid non-nil UUID. |
+
+**Request body:**
+
+| Field | Type | Rules |
+| --- | --- | --- |
+| `reason` | string | Required. One of: `spam`, `abuse`, `other`. |
+| `details` | string | Optional. Free-text description. |
+
+**Responses:**
+
+| Status | Description |
+| --- | --- |
+| `201 Created` | Returns the created report. |
+| `400 Bad Request` | Invalid post ID, missing/invalid reason, invalid JSON. |
+| `401 Unauthorized` | Missing or invalid JWT. |
+| `404 Not Found` | Post does not exist. |
+| `409 Conflict` | User already reported this post. |
+| `413 Request Entity Too Large` | Body exceeds 1 MiB. |
+| `500 Internal Server Error` | Unexpected error (logged server-side). |
+
+---
+
 ## GET /health
 
 Health check.

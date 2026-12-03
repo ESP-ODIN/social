@@ -22,6 +22,15 @@ definitions:
     required:
     - content
     type: object
+  dto.CreateReportRequest:
+    properties:
+      details:
+        example: This is spam content
+        type: string
+      reason:
+        example: spam
+        type: string
+    type: object
   dto.ErrorResponse:
     properties:
       error:
@@ -114,6 +123,36 @@ definitions:
         type: string
       updated_at:
         format: date-time
+        type: string
+    type: object
+  model.Report:
+    properties:
+      comment_id:
+        format: uuid
+        type: string
+      created_at:
+        format: date-time
+        type: string
+      details:
+        example: This is spam content
+        type: string
+      id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        format: uuid
+        type: string
+      post_id:
+        example: 97ba14e4-612b-4a6b-8d0f-ce5d289dfc80
+        format: uuid
+        type: string
+      reason:
+        example: spam
+        type: string
+      reporter_id:
+        example: c3c4fb8b-08f6-49fe-931e-e7b1fba62651
+        format: uuid
+        type: string
+      status:
+        example: pending
         type: string
     type: object
 info:
@@ -479,6 +518,61 @@ paths:
       summary: Like a post
       tags:
       - likes
+  /api/v1/posts/{postId}/reports:
+    post:
+      consumes:
+      - application/json
+      description: Reports a post for the authenticated user. A user can only report
+        a given post once.
+      parameters:
+      - description: Post ID
+        format: uuid
+        in: path
+        name: postId
+        required: true
+        type: string
+      - description: Report details
+        in: body
+        name: report
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateReportRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.Report'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            type: string
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Report a post
+      tags:
+      - reports
   /api/v1/users/{userId}/posts:
     get:
       description: Returns all posts authored by the given user, newest first.
