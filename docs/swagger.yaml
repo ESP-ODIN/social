@@ -1,5 +1,12 @@
 basePath: /
 definitions:
+  dto.BookmarksResponse:
+    properties:
+      items: {}
+      type:
+        example: posts
+        type: string
+    type: object
   dto.CreateCommentRequest:
     properties:
       content:
@@ -573,6 +580,46 @@ paths:
       summary: Report a post
       tags:
       - reports
+  /api/v1/profiles/me/bookmarks:
+    get:
+      description: Returns the authenticated user's bookmarks. Use type=posts (default)
+        for bookmarked posts, or type=agents for saved marketplace agents.
+      parameters:
+      - description: 'Bookmark type: posts (default) or agents'
+        enum:
+        - posts
+        - agents
+        in: query
+        name: type
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.BookmarksResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "502":
+          description: Bad Gateway
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List my bookmarks
+      tags:
+      - bookmarks
   /api/v1/users/{userId}/posts:
     get:
       description: Returns all posts authored by the given user, newest first.

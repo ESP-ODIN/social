@@ -265,6 +265,66 @@ Report a post. A user can only report a given post once.
 
 ---
 
+## GET /api/v1/profiles/me/bookmarks (authenticated)
+
+List the authenticated user's bookmarks.
+
+**Query parameters:**
+
+| Param | Type | Rules |
+| --- | --- | --- |
+| `type` | string | Optional. Default: `posts`. Accepted: `posts`, `agents`. |
+
+**Response body (`200 OK` for `type=posts`):**
+
+```json
+{
+  "type": "posts",
+  "items": [
+    {
+      "id": "...",
+      "post_id": "...",
+      "user_id": "...",
+      "created_at": "..."
+    }
+  ]
+}
+```
+
+**Response body (`200 OK` for `type=agents`):**
+
+```json
+{
+  "type": "agents",
+  "items": [
+    {
+      "id": "...",
+      "name": "...",
+      "creator_id": "...",
+      "category": "...",
+      "agent_type": "...",
+      "runtime": "...",
+      "created_at": "...",
+      "updated_at": "..."
+    }
+  ]
+}
+```
+
+**Responses:**
+
+| Status | Description |
+| --- | --- |
+| `200 OK` | Returns `{ "type": "...", "items": [...] }`. Items are newest first; empty array if none. |
+| `400 Bad Request` | Invalid type value. |
+| `401 Unauthorized` | Missing or invalid JWT. |
+| `502 Bad Gateway` | Marketplace service unreachable (only for `type=agents`). |
+| `500 Internal Server Error` | Unexpected error (logged server-side). |
+
+> **Note:** `type=agents` calls the marketplace service (`GET /api/v1/profiles/me/saved-agents`), forwarding the user's JWT. Social requires `MARKETPLACE_URL` in its environment (defaults to `http://localhost:8081`).
+
+---
+
 ## GET /health
 
 Health check.

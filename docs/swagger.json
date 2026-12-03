@@ -639,6 +639,67 @@
                 }
             }
         },
+        "/api/v1/profiles/me/bookmarks": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Returns the authenticated user's bookmarks. Use type=posts (default) for bookmarked posts, or type=agents for saved marketplace agents.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "bookmarks"
+                ],
+                "summary": "List my bookmarks",
+                "parameters": [
+                    {
+                        "enum": [
+                            "posts",
+                            "agents"
+                        ],
+                        "type": "string",
+                        "description": "Bookmark type: posts (default) or agents",
+                        "name": "type",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dto.BookmarksResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "502": {
+                        "description": "Bad Gateway",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/users/{userId}/posts": {
             "get": {
                 "security": [
@@ -742,6 +803,16 @@
         }
     },
     "definitions": {
+        "dto.BookmarksResponse": {
+            "type": "object",
+            "properties": {
+                "items": {},
+                "type": {
+                    "type": "string",
+                    "example": "posts"
+                }
+            }
+        },
         "dto.CreateCommentRequest": {
             "type": "object",
             "required": [
