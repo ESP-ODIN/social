@@ -27,6 +27,16 @@ func (f *fakeBookmarkService) Delete(_ context.Context, _ string, _ uuid.UUID) e
 	return f.err
 }
 
+func (f *fakeBookmarkService) ListByUserID(_ context.Context, _ uuid.UUID) ([]model.Bookmark, error) {
+	if f.err != nil {
+		return nil, f.err
+	}
+	if f.bookmark.ID != "" {
+		return []model.Bookmark{f.bookmark}, nil
+	}
+	return nil, nil
+}
+
 func TestCreateBookmark(t *testing.T) {
 	a := testutil.NewAuth(t)
 	userID := uuid.New()

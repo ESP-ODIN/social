@@ -22,6 +22,10 @@ func (r *fakeDeleteBookmarkRepo) Delete(_ context.Context, _, _ string) error {
 	return r.err
 }
 
+func (r *fakeDeleteBookmarkRepo) ListByUserID(_ context.Context, _ string) ([]model.Bookmark, error) {
+	return nil, r.err
+}
+
 func TestBookmarkService_Delete_Success(t *testing.T) {
 	svc := NewBookmarkService(&fakeDeleteBookmarkRepo{})
 	err := svc.Delete(context.Background(), uuid.NewString(), uuid.New())
