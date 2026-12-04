@@ -27,11 +27,22 @@ func (r *postgresCommentRepository) Create(ctx context.Context, comment model.Co
 		return model.Comment{}, err
 	}
 
+	if comment.ParentID != nil {
+		// Only a main comment from this post can receive replies; keep it alive until commit.
+		err = tx.QueryRow(ctx, `SELECT author_id FROM public.comment WHERE id = $1 AND post_id = $2 AND parent_id IS NULL FOR KEY SHARE`, *comment.ParentID, comment.PostID).Scan(&postAuthor)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return model.Comment{}, repository.ErrCommentNotFound
+		}
+		if err != nil {
+			return model.Comment{}, err
+		}
+	}
+
 	err = tx.QueryRow(ctx, `
 		INSERT INTO public.comment (post_id, author_id, content, parent_id)
-		VALUES ($1, $2, $3, NULL)
+		VALUES ($1, $2, $3, $4)
 		RETURNING id, post_id, author_id, content, created_at, updated_at, parent_id
-	`, comment.PostID, comment.AuthorID, comment.Content).Scan(
+	`, comment.PostID, comment.AuthorID, comment.Content, comment.ParentID).Scan(
 		&comment.ID, &comment.PostID, &comment.AuthorID, &comment.Content,
 		&comment.CreatedAt, &comment.UpdatedAt, &comment.ParentID,
 	)
