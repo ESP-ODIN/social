@@ -76,7 +76,7 @@ func TestGetCommentRepliesRoute(t *testing.T) {
 				req.Header.Set("Authorization", "Bearer "+tc.token)
 			}
 			rec := httptest.NewRecorder()
-			New(fakePinger{}, nil, nil, serviceimpl.NewCommentService(repo), nil, nil, nil, a.Authenticator).ServeHTTP(rec, req)
+			New(fakePinger{}, nil, nil, serviceimpl.NewCommentService(repo), nil, nil, nil, nil, a.Authenticator).ServeHTTP(rec, req)
 			if rec.Code != tc.status || repo.called != tc.called {
 				t.Fatalf("status=%d called=%v body=%s", rec.Code, repo.called, rec.Body)
 			}
@@ -111,7 +111,7 @@ func TestGetCommentRepliesRoute(t *testing.T) {
 func TestGetCommentRepliesSwagger(t *testing.T) {
 	a := testutil.NewAuth(t)
 	rec := httptest.NewRecorder()
-	New(fakePinger{}, nil, nil, nil, nil, nil, nil, a.Authenticator).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/swagger/doc.json", nil))
+	New(fakePinger{}, nil, nil, nil, nil, nil, nil, nil, a.Authenticator).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/swagger/doc.json", nil))
 	var spec struct {
 		Paths map[string]map[string]struct {
 			Responses  map[string]json.RawMessage `json:"responses"`
@@ -157,7 +157,7 @@ func TestGetCommentRepliesInvalidParentID(t *testing.T) {
 		req := httptest.NewRequest(http.MethodGet, "/api/v1/posts/"+uuid.NewString()+"/comments/"+id+"/replies", nil)
 		req.Header.Set("Authorization", "Bearer "+token)
 		rec := httptest.NewRecorder()
-		New(fakePinger{}, nil, nil, serviceimpl.NewCommentService(repo), nil, nil, nil, a.Authenticator).ServeHTTP(rec, req)
+		New(fakePinger{}, nil, nil, serviceimpl.NewCommentService(repo), nil, nil, nil, nil, a.Authenticator).ServeHTTP(rec, req)
 		if rec.Code != http.StatusBadRequest || repo.called {
 			t.Fatalf("status=%d called=%v body=%s", rec.Code, repo.called, rec.Body)
 		}
