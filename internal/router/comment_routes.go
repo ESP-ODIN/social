@@ -10,6 +10,7 @@ import (
 )
 
 func registerCommentRoutes(mux *http.ServeMux, comments service.CommentService, authenticator *authkit.Authenticator) {
+	mux.Handle("GET /api/v1/posts/{postId}/comments/{commentId}/replies", authenticator.RequireAuth(handler.GetCommentReplies(comments)))
 	mux.Handle("POST /api/v1/posts/{postId}/comments/{commentId}/replies", authenticator.RequireAuth(handler.CreateReply(comments)))
 	mux.Handle("POST /api/v1/posts/{postId}/comments", authenticator.RequireAuth(handler.CreateComment(comments)))
 	mux.Handle("GET /api/v1/posts/{postId}/comments", authenticator.RequireAuth(handler.GetPostComments(comments)))

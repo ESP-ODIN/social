@@ -18,6 +18,7 @@ var ErrCommentForbidden = model.ErrCommentForbidden
 var ErrDeleteCommentForbidden = model.ErrDeleteCommentForbidden
 
 type CommentService interface {
+	GetReplies(context.Context, string, string, int, int) ([]model.Comment, error)
 	CreateReply(context.Context, string, string, uuid.UUID, dto.CreateCommentRequest) (model.Comment, error)
 	Create(context.Context, string, uuid.UUID, dto.CreateCommentRequest) (model.Comment, error)
 	GetByPostID(context.Context, string, int, int) ([]model.CommentWithRepliesCount, error)
