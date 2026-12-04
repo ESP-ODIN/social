@@ -20,7 +20,7 @@ func TestGetProfilesMePostsRoute(t *testing.T) {
 		{ID: "someone-else", AuthorID: other},
 		{ID: "mine-older", AuthorID: me.String()},
 	}}
-	routes := New(fakePinger{}, serviceimpl.NewPostService(repo), nil, nil, nil, nil, nil, nil, a.Authenticator)
+	routes := New(fakePinger{}, serviceimpl.NewPostService(repo), nil, nil, nil, nil, nil, nil, nil, a.Authenticator)
 	token := a.Token(t, a.Claims(me))
 	for _, tc := range []struct {
 		name, query, token string
