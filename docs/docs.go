@@ -84,6 +84,37 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/v1/notifications/read-all": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Marks all unread notifications belonging to the authenticated user as read. Idempotent: returns 204 even when no notifications need updating.",
+                "tags": [
+                    "notifications"
+                ],
+                "summary": "Mark all my notifications as read",
+                "responses": {
+                    "204": {
+                        "description": "Notifications marked as read"
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/notifications/{notificationId}": {
             "get": {
                 "security": [
