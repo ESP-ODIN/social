@@ -325,6 +325,47 @@ List the authenticated user's bookmarks.
 
 ---
 
+## GET /api/v1/profiles/me (authenticated)
+
+Get the authenticated user's profile.
+
+**Responses:**
+
+| Status | Description |
+| --- | --- |
+| `200 OK` | Returns the profile. |
+| `400 Bad Request` | Invalid user ID in JWT. |
+| `401 Unauthorized` | Missing or invalid JWT. |
+| `404 Not Found` | Profile not created yet. |
+| `500 Internal Server Error` | Unexpected error (logged server-side). |
+
+---
+
+## PATCH /api/v1/profiles/me (authenticated)
+
+Update the authenticated user's profile. Omitted fields are left unchanged; `username` cannot be changed.
+
+**Body:**
+
+| Field | Type | Rules |
+| --- | --- | --- |
+| `display_name` | string | Optional. At most 100 characters. |
+| `bio` | string | Optional. |
+| `avatar_url` | string | Optional. Valid URL, at most 500 characters. |
+| `github_url` | string | Optional. Valid URL, at most 500 characters. |
+
+**Responses:**
+
+| Status | Description |
+| --- | --- |
+| `200 OK` | Returns the updated profile. |
+| `400 Bad Request` | Invalid body or field. |
+| `401 Unauthorized` | Missing or invalid JWT. |
+| `404 Not Found` | Profile not created yet. |
+| `500 Internal Server Error` | Unexpected error (logged server-side). |
+
+---
+
 ## GET /health
 
 Health check.

@@ -122,6 +122,24 @@ invalid authentication returns 401, another author receives 403, and missing
 posts return 404. Unexpected storage errors return a generic 500. Reading or
 deleting the same post again returns 404.
 
+## Update my profile
+
+`PATCH /api/v1/profiles/me` updates the profile of the user identified by the JWT `id` claim.
+Send only the fields to change among `display_name`, `bio`, `avatar_url` and `github_url`;
+omitted fields keep their value, and an empty string clears a URL. The `username` belongs
+to Auth and cannot be changed here:
+
+```powershell
+$body = @{ display_name = "John Doe"; github_url = "https://github.com/john_doe" } | ConvertTo-Json
+Invoke-RestMethod -Method Patch -Uri "http://localhost:8081/api/v1/profiles/me" -Headers @{ Authorization = "Bearer $token" } -ContentType "application/json" -Body $body
+```
+
+Success returns 200 with the updated profile. A malformed body, an unknown field (such as
+`username`), a `display_name` over 100 characters, or a URL that is not an absolute
+`http`/`https` URL of at most 500 characters returns 400. Missing or invalid authentication
+returns 401, a user without a profile gets 404, and an unexpected storage error returns a
+generic 500.
+
 ## API routes
 
 ### Delete a comment (ODIN-277)
