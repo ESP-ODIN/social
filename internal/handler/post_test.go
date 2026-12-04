@@ -22,6 +22,10 @@ type fakePostService struct {
 	err      error
 	authorID uuid.UUID
 	called   bool
+	// GetByUserID
+	posts         []model.Post
+	userID        string
+	limit, offset int
 }
 
 func (s *fakePostService) Create(_ context.Context, authorID uuid.UUID, _ dto.CreatePostRequest) (model.Post, error) {
@@ -30,7 +34,10 @@ func (s *fakePostService) Create(_ context.Context, authorID uuid.UUID, _ dto.Cr
 	return s.post, s.err
 }
 
-func (s *fakePostService) GetByUserID(context.Context, string) ([]model.Post, error) { return nil, nil }
+func (s *fakePostService) GetByUserID(_ context.Context, userID string, limit, offset int) ([]model.Post, error) {
+	s.called, s.userID, s.limit, s.offset = true, userID, limit, offset
+	return s.posts, s.err
+}
 
 func TestCreatePost(t *testing.T) {
 	const id = "550e8400-e29b-41d4-a716-446655440000"

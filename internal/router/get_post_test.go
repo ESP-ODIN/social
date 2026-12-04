@@ -64,16 +64,19 @@ func (r *recordingRepository) GetByID(_ context.Context, id string) (model.Post,
 	return model.Post{}, repository.ErrPostNotFound
 }
 
-func (r *recordingRepository) GetByAuthorID(_ context.Context, authorID string) ([]model.Post, error) {
+func (r *recordingRepository) GetByAuthorID(_ context.Context, authorID string, limit, offset int) ([]model.Post, error) {
 	var result []model.Post
 	for _, post := range r.posts {
 		if post.AuthorID == authorID {
 			result = append(result, post)
 		}
 	}
-	return result, nil
+	if offset >= len(result) {
+		return nil, nil
+	}
+	return result[offset:min(offset+limit, len(result))], nil
 }
 
-func (s *recordingPostService) GetByUserID(context.Context, string) ([]model.Post, error) {
+func (s *recordingPostService) GetByUserID(context.Context, string, int, int) ([]model.Post, error) {
 	return nil, nil
 }
