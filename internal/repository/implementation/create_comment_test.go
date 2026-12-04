@@ -38,6 +38,8 @@ type commentTx struct {
 	queries                                          []string
 	args                                             [][]any
 	notificationArgs                                 []any
+	parentAuthor                                     string
+	parentErr                                        error
 	committed, rolledBack                            bool
 }
 
@@ -46,6 +48,9 @@ func (tx *commentTx) QueryRow(_ context.Context, query string, args ...any) pgx.
 	tx.args = append(tx.args, args)
 	if len(tx.queries) == 1 {
 		return commentRow{values: []any{tx.author}, err: tx.selectErr}
+	}
+	if strings.Contains(query, "SELECT author_id FROM public.comment") {
+		return commentRow{values: []any{tx.parentAuthor}, err: tx.parentErr}
 	}
 	c := tx.comment
 	return commentRow{values: []any{c.ID, c.PostID, c.AuthorID, c.Content, c.CreatedAt, c.UpdatedAt, c.ParentID}, err: tx.insertErr}
@@ -77,10 +82,10 @@ func TestCommentRepositoryCreate(t *testing.T) {
 			if err != nil || got != want || !tx.committed {
 				t.Fatalf("got=%+v err=%v committed=%v", got, err, tx.committed)
 			}
-			if !strings.Contains(tx.queries[0], "FOR KEY SHARE") || !strings.Contains(tx.queries[1], "$3, NULL") {
+			if !strings.Contains(tx.queries[0], "FOR KEY SHARE") || !strings.Contains(tx.queries[1], "$3, $4") {
 				t.Fatalf("queries=%v", tx.queries)
 			}
-			if !reflect.DeepEqual(tx.args[1], []any{want.PostID, want.AuthorID, want.Content}) {
+			if !reflect.DeepEqual(tx.args[1], []any{want.PostID, want.AuthorID, want.Content, want.ParentID}) {
 				t.Fatalf("args=%v", tx.args)
 			}
 			if self {
