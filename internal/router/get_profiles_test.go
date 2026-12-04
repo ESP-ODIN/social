@@ -17,7 +17,7 @@ func TestGetProfilesMeRoute(t *testing.T) {
 	a := testutil.NewAuth(t)
 	withProfile, withoutProfile := uuid.New(), uuid.New()
 	repo := &profileRepository{profiles: []model.Profile{{UserID: withProfile.String(), Username: "john_doe"}}}
-	routes := New(fakePinger{}, nil, nil, nil, nil, nil, nil, serviceimpl.NewProfilesService(repo), a.Authenticator)
+	routes := New(fakePinger{}, nil, nil, nil, nil, nil, nil, serviceimpl.NewProfilesService(repo), nil, a.Authenticator)
 	for _, tc := range []struct {
 		name, token string
 		status      int

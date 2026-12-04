@@ -52,7 +52,7 @@ func TestCreateReplyRoute(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			repo := &commentRepositoryStub{err: tc.repoErr}
-			mux := New(fakePinger{}, nil, nil, serviceimpl.NewCommentService(repo), nil, nil, nil, auth.Authenticator)
+			mux := New(fakePinger{}, nil, nil, serviceimpl.NewCommentService(repo), nil, nil, nil, nil, nil, auth.Authenticator)
 			req := httptest.NewRequest(http.MethodPost, "/api/v1/posts/"+tc.postID+"/comments/"+parentID+"/replies", strings.NewReader(tc.body))
 			if tc.token != "" {
 				req.Header.Set("Authorization", "Bearer "+tc.token)
@@ -81,7 +81,7 @@ func TestCreateReplyRoute(t *testing.T) {
 func TestCreateReplySwagger(t *testing.T) {
 	a := testutil.NewAuth(t)
 	rec := httptest.NewRecorder()
-	New(fakePinger{}, nil, nil, nil, nil, nil, nil, a.Authenticator).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/swagger/doc.json", nil))
+	New(fakePinger{}, nil, nil, nil, nil, nil, nil, nil, nil, a.Authenticator).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/swagger/doc.json", nil))
 	var spec struct {
 		Paths map[string]map[string]struct {
 			Responses map[string]json.RawMessage `json:"responses"`
