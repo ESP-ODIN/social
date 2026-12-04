@@ -43,10 +43,57 @@ func TestGetProfilesMeRoute(t *testing.T) {
 	}
 }
 
+func TestGetProfilesUserIdRoute(t *testing.T) {
+	a := testutil.NewAuth(t)
+	target, viewer := uuid.New(), uuid.New()
+	repo := &profileRepository{profiles: []model.Profile{{UserID: target.String(), Username: "john_doe"}}}
+	routes := New(fakePinger{}, nil, nil, nil, nil, nil, nil, serviceimpl.NewProfilesService(repo), a.Authenticator)
+	for _, tc := range []struct {
+		name, path, header, wantViewer string
+		status                         int
+	}{
+		{"anonymous", target.String(), "", "", 200},
+		{"authenticated", target.String(), "Bearer " + a.Token(t, a.Claims(viewer)), viewer.String(), 200},
+		{"invalid token", target.String(), "Bearer invalid", "", 401},
+		{"empty authorization header", target.String(), " ", "", 401},
+		{"invalid uuid", "not-a-uuid", "", "", 400},
+		{"nil uuid", uuid.Nil.String(), "", "", 400},
+		{"unknown profile", uuid.NewString(), "", "", 404},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			repo.viewerID = "unset"
+			req := httptest.NewRequest(http.MethodGet, "/api/v1/profiles/"+tc.path, nil)
+			if tc.header != "" {
+				req.Header.Set("Authorization", tc.header)
+			}
+			rec := httptest.NewRecorder()
+			routes.ServeHTTP(rec, req)
+			if rec.Code != tc.status {
+				t.Fatalf("status=%d, body=%s", rec.Code, rec.Body)
+			}
+			if tc.status == 200 && repo.viewerID != tc.wantViewer {
+				t.Fatalf("viewer=%q, want %q", repo.viewerID, tc.wantViewer)
+			}
+		})
+	}
+}
+
+// /profiles/me must keep priority over /profiles/{userId} and stay authenticated.
+func TestGetProfilesMeNotShadowedByUserIdRoute(t *testing.T) {
+	a := testutil.NewAuth(t)
+	rec := httptest.NewRecorder()
+	New(fakePinger{}, nil, nil, nil, nil, nil, nil, serviceimpl.NewProfilesService(&profileRepository{}), a.Authenticator).
+		ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/profiles/me", nil))
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("status=%d, want 401", rec.Code)
+	}
+}
+
 // profileRepository is an in-memory ProfileRepository for route tests.
 type profileRepository struct {
 	repository.ProfileRepository
 	profiles []model.Profile
+	viewerID string
 }
 
 func (r *profileRepository) GetByUserID(_ context.Context, userID string) (model.Profile, error) {
@@ -56,4 +103,10 @@ func (r *profileRepository) GetByUserID(_ context.Context, userID string) (model
 		}
 	}
 	return model.Profile{}, repository.ErrProfileNotFound
+}
+
+func (r *profileRepository) GetPublicByUserID(ctx context.Context, userID, viewerID string) (model.PublicProfile, error) {
+	r.viewerID = viewerID
+	profile, err := r.GetByUserID(ctx, userID)
+	return model.PublicProfile{Profile: profile}, err
 }

@@ -366,6 +366,30 @@ Update the authenticated user's profile. Omitted fields are left unchanged; `use
 
 ---
 
+## GET /api/v1/profiles/{userId} (public, optional auth)
+
+Get a user's public profile with follower and following counts.
+
+Authentication is optional. Without an `Authorization` header the profile is returned without `is_following`. With a valid Bearer token, `is_following` tells whether the caller follows this profile. An invalid token returns `401`.
+
+**Path parameters:**
+
+| Param | Type | Rules |
+| --- | --- | --- |
+| `userId` | string | Required. Valid non-nil UUID. |
+
+**Responses:**
+
+| Status | Description |
+| --- | --- |
+| `200 OK` | Returns the profile with `followers_count`, `following_count` and, when authenticated, `is_following`. |
+| `400 Bad Request` | Invalid user ID format. |
+| `401 Unauthorized` | `Authorization` header sent with an invalid token. |
+| `404 Not Found` | Profile does not exist. |
+| `500 Internal Server Error` | Unexpected error (logged server-side). |
+
+---
+
 ## GET /health
 
 Health check.
