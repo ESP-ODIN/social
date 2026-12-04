@@ -1,23 +1,21 @@
 package handler
 
 import (
-	"encoding/json"
-	"errors"
-	"log/slog"
 	"net/http"
 
-	"social/internal/model"
 	"social/internal/service"
 )
 
 // GetUserPosts godoc
 //
 //	@Summary		Get posts by user
-//	@Description	Returns all posts authored by the given user, newest first.
+//	@Description	Returns a page of posts authored by the given user, newest first. Equal timestamps are ordered by ID.
 //	@Tags			posts
 //	@Produce		json
 //	@Security		BearerAuth
 //	@Param			userId	path		string	true	"User ID"	format(uuid)
+//	@Param			limit	query		int		false	"Page size"	default(20)	minimum(1)	maximum(100)
+//	@Param			offset	query		int		false	"Number of posts to skip"	default(0)	minimum(0)
 //	@Success		200		{array}		model.Post
 //	@Failure		400		{object}	dto.ErrorResponse
 //	@Failure		401		{string}	string	"Unauthorized"
@@ -25,21 +23,12 @@ import (
 //	@Router			/api/v1/users/{userId}/posts [get]
 func GetUserPosts(posts service.PostService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		result, err := posts.GetByUserID(r.Context(), r.PathValue("userId"))
-		switch {
-		case errors.Is(err, service.ErrInvalidUserID):
-			writePostError(w, http.StatusBadRequest, service.ErrInvalidUserID.Error())
-		case err != nil:
-			slog.Error("get user posts failed", "error", err)
-			writePostError(w, http.StatusInternalServerError, "could not get user posts")
-		default:
-			if result == nil {
-				result = []model.Post{}
-			}
-			w.Header().Set("Content-Type", "application/json")
-			if err := json.NewEncoder(w).Encode(result); err != nil {
-				slog.Error("write get user posts response failed", "error", err)
-			}
+		limit, offset, ok := parsePostPagination(r)
+		if !ok {
+			writePostError(w, http.StatusBadRequest, service.ErrInvalidPostPagination.Error())
+			return
 		}
+		result, err := posts.GetByUserID(r.Context(), r.PathValue("userId"), limit, offset)
+		writePostList(w, result, err, "get user posts")
 	}
 }

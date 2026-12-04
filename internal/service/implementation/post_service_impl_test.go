@@ -24,7 +24,7 @@ func (r *fakePostRepository) Create(_ context.Context, post model.Post) (model.P
 	return post, nil
 }
 
-func (r *fakePostRepository) GetByAuthorID(context.Context, string) ([]model.Post, error) {
+func (r *fakePostRepository) GetByAuthorID(context.Context, string, int, int) ([]model.Post, error) {
 	return nil, nil
 }
 

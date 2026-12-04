@@ -1126,9 +1126,54 @@ paths:
       summary: List my bookmarks
       tags:
       - bookmarks
+  /api/v1/profiles/me/posts:
+    get:
+      description: Returns a page of the authenticated user's posts, newest first.
+        Equal timestamps are ordered by ID. The user is taken from the JWT.
+      parameters:
+      - default: 20
+        description: Page size
+        in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      - default: 0
+        description: Number of posts to skip
+        in: query
+        minimum: 0
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.Post'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get my posts
+      tags:
+      - profiles
   /api/v1/users/{userId}/posts:
     get:
-      description: Returns all posts authored by the given user, newest first.
+      description: Returns a page of posts authored by the given user, newest first.
+        Equal timestamps are ordered by ID.
       parameters:
       - description: User ID
         format: uuid
@@ -1136,6 +1181,19 @@ paths:
         name: userId
         required: true
         type: string
+      - default: 20
+        description: Page size
+        in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      - default: 0
+        description: Number of posts to skip
+        in: query
+        minimum: 0
+        name: offset
+        type: integer
       produces:
       - application/json
       responses:
