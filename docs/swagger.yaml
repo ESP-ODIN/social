@@ -259,6 +259,42 @@ definitions:
         example: john_doe
         type: string
     type: object
+  model.PublicProfile:
+    properties:
+      avatar_url:
+        example: https://example.com/avatar.jpg
+        type: string
+      bio:
+        example: Hello, I'm John!
+        type: string
+      created_at:
+        format: date-time
+        type: string
+      display_name:
+        example: John Doe
+        type: string
+      followers_count:
+        example: 42
+        type: integer
+      following_count:
+        example: 10
+        type: integer
+      github_url:
+        example: https://github.com/john_doe
+        type: string
+      is_following:
+        type: boolean
+      updated_at:
+        format: date-time
+        type: string
+      user_id:
+        example: 7e733b0f-136e-4cd9-923d-19c733cd466a
+        format: uuid
+        type: string
+      username:
+        example: john_doe
+        type: string
+    type: object
   model.Report:
     properties:
       comment_id:
@@ -1127,6 +1163,46 @@ paths:
       summary: Report a post
       tags:
       - reports
+  /api/v1/profiles/{userId}:
+    get:
+      description: 'Returns the public profile of a user with follower and following
+        counts. Authentication is optional: when a valid Bearer token is sent, is_following
+        tells whether the caller follows this profile; an invalid token returns 401.'
+      parameters:
+      - description: User ID
+        format: uuid
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.PublicProfile'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Invalid token
+          schema:
+            type: string
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get a user's public profile
+      tags:
+      - profiles
   /api/v1/profiles/me:
     get:
       description: Returns the profile of the authenticated user.

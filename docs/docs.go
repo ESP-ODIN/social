@@ -1435,6 +1435,65 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/v1/profiles/{userId}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Returns the public profile of a user with follower and following counts. Authentication is optional: when a valid Bearer token is sent, is_following tells whether the caller follows this profile; an invalid token returns 401.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "profiles"
+                ],
+                "summary": "Get a user's public profile",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "User ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/model.PublicProfile"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid token",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/users/{userId}/posts": {
             "get": {
                 "security": [
@@ -1883,6 +1942,55 @@ const docTemplate = `{
                 "github_url": {
                     "type": "string",
                     "example": "https://github.com/john_doe"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "user_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "example": "7e733b0f-136e-4cd9-923d-19c733cd466a"
+                },
+                "username": {
+                    "type": "string",
+                    "example": "john_doe"
+                }
+            }
+        },
+        "model.PublicProfile": {
+            "type": "object",
+            "properties": {
+                "avatar_url": {
+                    "type": "string",
+                    "example": "https://example.com/avatar.jpg"
+                },
+                "bio": {
+                    "type": "string",
+                    "example": "Hello, I'm John!"
+                },
+                "created_at": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "display_name": {
+                    "type": "string",
+                    "example": "John Doe"
+                },
+                "followers_count": {
+                    "type": "integer",
+                    "example": 42
+                },
+                "following_count": {
+                    "type": "integer",
+                    "example": 10
+                },
+                "github_url": {
+                    "type": "string",
+                    "example": "https://github.com/john_doe"
+                },
+                "is_following": {
+                    "type": "boolean"
                 },
                 "updated_at": {
                     "type": "string",

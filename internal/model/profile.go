@@ -19,3 +19,10 @@ type UpdateProfile struct {
 	AvatarURL   *string `json:"avatar_url,omitempty" example:"https://example.com/avatar.jpg"`
 	GithubURL   *string `json:"github_url,omitempty" example:"https://github.com/john_doe"`
 }
+
+type PublicProfile struct {
+	Profile
+	FollowersCount int   `json:"followers_count" example:"42"`
+	FollowingCount int   `json:"following_count" example:"10"`
+	IsFollowing    *bool `json:"is_following,omitempty"`
+}
