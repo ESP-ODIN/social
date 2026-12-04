@@ -12,3 +12,10 @@ type Profile struct {
 	CreatedAt   time.Time `json:"created_at" format:"date-time"`
 	UpdatedAt   time.Time `json:"updated_at" format:"date-time"`
 }
+
+type UpdateProfile struct {
+	DisplayName *string `json:"display_name,omitempty" example:"John Doe"`
+	Bio         *string `json:"bio,omitempty" example:"Hello, I'm John!"`
+	AvatarURL   *string `json:"avatar_url,omitempty" example:"https://example.com/avatar.jpg"`
+	GithubURL   *string `json:"github_url,omitempty" example:"https://github.com/john_doe"`
+}

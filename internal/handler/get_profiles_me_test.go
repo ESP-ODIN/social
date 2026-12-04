@@ -70,6 +70,7 @@ type fakeProfilesService struct {
 	service.ProfilesService
 	userID  string
 	profile model.Profile
+	update  dto.UpdateProfileRequest
 	err     error
 	called  bool
 }

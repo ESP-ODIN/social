@@ -60,6 +60,24 @@ definitions:
     required:
     - content
     type: object
+  dto.UpdateProfileRequest:
+    properties:
+      avatar_url:
+        example: https://example.com/avatar.jpg
+        maxLength: 500
+        type: string
+      bio:
+        example: Hello, I'm John!
+        type: string
+      display_name:
+        example: John Doe
+        maxLength: 100
+        type: string
+      github_url:
+        example: https://github.com/john_doe
+        maxLength: 500
+        type: string
+    type: object
   model.Bookmark:
     properties:
       created_at:
@@ -833,6 +851,47 @@ paths:
       security:
       - BearerAuth: []
       summary: Get my profile
+      tags:
+      - profiles
+    patch:
+      consumes:
+      - application/json
+      description: Updates the display name, bio, avatar URL and GitHub URL of the
+        authenticated user. Omitted fields are left unchanged; the username cannot
+        be changed here.
+      parameters:
+      - description: Fields to update
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateProfileRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.Profile'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update my profile
       tags:
       - profiles
   /api/v1/profiles/me/bookmarks:
