@@ -17,7 +17,7 @@ func TestGetProfilesMeRoute(t *testing.T) {
 	a := testutil.NewAuth(t)
 	withProfile, withoutProfile := uuid.New(), uuid.New()
 	repo := &profileRepository{profiles: []model.Profile{{UserID: withProfile.String(), Username: "john_doe"}}}
-	routes := New(fakePinger{}, nil, nil, nil, nil, nil, nil, serviceimpl.NewProfilesService(repo), a.Authenticator)
+	routes := New(fakePinger{}, nil, nil, nil, nil, nil, nil, serviceimpl.NewProfilesService(repo), nil, a.Authenticator)
 	for _, tc := range []struct {
 		name, token string
 		status      int
@@ -47,7 +47,7 @@ func TestGetProfilesUserIdRoute(t *testing.T) {
 	a := testutil.NewAuth(t)
 	target, viewer := uuid.New(), uuid.New()
 	repo := &profileRepository{profiles: []model.Profile{{UserID: target.String(), Username: "john_doe"}}}
-	routes := New(fakePinger{}, nil, nil, nil, nil, nil, nil, serviceimpl.NewProfilesService(repo), a.Authenticator)
+	routes := New(fakePinger{}, nil, nil, nil, nil, nil, nil, serviceimpl.NewProfilesService(repo), nil, a.Authenticator)
 	for _, tc := range []struct {
 		name, path, header, wantViewer string
 		status                         int
@@ -82,7 +82,7 @@ func TestGetProfilesUserIdRoute(t *testing.T) {
 func TestGetProfilesMeNotShadowedByUserIdRoute(t *testing.T) {
 	a := testutil.NewAuth(t)
 	rec := httptest.NewRecorder()
-	New(fakePinger{}, nil, nil, nil, nil, nil, nil, serviceimpl.NewProfilesService(&profileRepository{}), a.Authenticator).
+	New(fakePinger{}, nil, nil, nil, nil, nil, nil, serviceimpl.NewProfilesService(&profileRepository{}), nil, a.Authenticator).
 		ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/profiles/me", nil))
 	if rec.Code != http.StatusUnauthorized {
 		t.Fatalf("status=%d, want 401", rec.Code)
