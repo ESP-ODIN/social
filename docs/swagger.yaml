@@ -44,6 +44,33 @@ definitions:
         example: invalid JSON body
         type: string
     type: object
+  dto.NotificationResponse:
+    properties:
+      created_at:
+        format: date-time
+        type: string
+      id:
+        format: uuid
+        type: string
+      is_read:
+        type: boolean
+      payload_json:
+        type: object
+      type:
+        type: string
+      user_id:
+        format: uuid
+        type: string
+    type: object
+  dto.NotificationsResponse:
+    properties:
+      notifications:
+        items:
+          $ref: '#/definitions/model.Notification'
+        type: array
+      unread_count:
+        type: integer
+    type: object
   dto.StatusResponse:
     properties:
       status:
@@ -160,6 +187,24 @@ definitions:
         type: string
       user_id:
         example: c3c4fb8b-08f6-49fe-931e-e7b1fba62651
+        format: uuid
+        type: string
+    type: object
+  model.Notification:
+    properties:
+      created_at:
+        format: date-time
+        type: string
+      id:
+        format: uuid
+        type: string
+      is_read:
+        type: boolean
+      payload_json:
+        type: string
+      type:
+        type: string
+      user_id:
         format: uuid
         type: string
     type: object
@@ -286,6 +331,150 @@ info:
   title: Social API
   version: "1.0"
 paths:
+  /api/v1/notifications:
+    get:
+      description: Returns the authenticated user's notifications, newest first, ordered
+        by ID for equal timestamps. unread=true selects unread notifications. unread_count
+        counts all unread notifications for this user, independently of pagination.
+      parameters:
+      - default: 20
+        description: Page size
+        in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      - default: 0
+        description: Number of notifications to skip
+        in: query
+        minimum: 0
+        name: offset
+        type: integer
+      - default: false
+        description: Only unread notifications
+        in: query
+        name: unread
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.NotificationsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List my notifications
+      tags:
+      - notifications
+  /api/v1/notifications/{notificationId}:
+    get:
+      description: Returns the authenticated user's notification with a decoded JSON
+        payload. Missing notifications and notifications owned by another user both
+        return 404. Does not mark the notification as read.
+      parameters:
+      - description: Notification ID
+        format: uuid
+        in: path
+        name: notificationId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.NotificationResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            type: string
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get a notification
+      tags:
+      - notifications
+  /api/v1/notifications/{notificationId}/read:
+    patch:
+      description: 'Marks the authenticated user''s notification as read. Idempotent:
+        already-read notifications also return 204. Missing notifications and notifications
+        owned by another user both return 404.'
+      parameters:
+      - description: Notification ID
+        format: uuid
+        in: path
+        name: notificationId
+        required: true
+        type: string
+      responses:
+        "204":
+          description: Notification marked as read
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            type: string
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Mark a notification as read
+      tags:
+      - notifications
+  /api/v1/notifications/read-all:
+    post:
+      description: 'Marks all unread notifications belonging to the authenticated
+        user as read. Idempotent: returns 204 even when no notifications need updating.'
+      responses:
+        "204":
+          description: Notifications marked as read
+        "401":
+          description: Unauthorized
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Mark all my notifications as read
+      tags:
+      - notifications
   /api/v1/posts:
     post:
       consumes:
