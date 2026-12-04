@@ -44,6 +44,24 @@ definitions:
         example: invalid JSON body
         type: string
     type: object
+  dto.NotificationResponse:
+    properties:
+      created_at:
+        format: date-time
+        type: string
+      id:
+        format: uuid
+        type: string
+      is_read:
+        type: boolean
+      payload_json:
+        type: object
+      type:
+        type: string
+      user_id:
+        format: uuid
+        type: string
+    type: object
   dto.NotificationsResponse:
     properties:
       notifications:
@@ -323,6 +341,46 @@ paths:
       security:
       - BearerAuth: []
       summary: List my notifications
+      tags:
+      - notifications
+  /api/v1/notifications/{notificationId}:
+    get:
+      description: Returns the authenticated user's notification with a decoded JSON
+        payload. Missing notifications and notifications owned by another user both
+        return 404. Does not mark the notification as read.
+      parameters:
+      - description: Notification ID
+        format: uuid
+        in: path
+        name: notificationId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.NotificationResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            type: string
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get a notification
       tags:
       - notifications
   /api/v1/posts:
