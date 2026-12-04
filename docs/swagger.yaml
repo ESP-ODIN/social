@@ -383,6 +383,42 @@ paths:
       summary: Get a notification
       tags:
       - notifications
+  /api/v1/notifications/{notificationId}/read:
+    patch:
+      description: 'Marks the authenticated user''s notification as read. Idempotent:
+        already-read notifications also return 204. Missing notifications and notifications
+        owned by another user both return 404.'
+      parameters:
+      - description: Notification ID
+        format: uuid
+        in: path
+        name: notificationId
+        required: true
+        type: string
+      responses:
+        "204":
+          description: Notification marked as read
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            type: string
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Mark a notification as read
+      tags:
+      - notifications
   /api/v1/posts:
     post:
       consumes:

@@ -14,6 +14,7 @@ var ErrInvalidNotificationID = errors.New("notification id must be a non-zero UU
 var ErrNotificationNotFound = model.ErrNotificationNotFound
 
 type NotificationService interface {
+	MarkAsRead(context.Context, string, uuid.UUID) error
 	GetByID(context.Context, string, uuid.UUID) (model.Notification, error)
 	ListByUserID(context.Context, uuid.UUID, int, int, bool) ([]model.Notification, int64, error)
 }

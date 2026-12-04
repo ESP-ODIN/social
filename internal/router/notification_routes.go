@@ -9,6 +9,7 @@ import (
 )
 
 func registerNotificationRoutes(mux *http.ServeMux, notifications service.NotificationService, authenticator *authkit.Authenticator) {
+	mux.Handle("PATCH /api/v1/notifications/{notificationId}/read", authenticator.RequireAuth(handler.MarkNotificationAsRead(notifications)))
 	mux.Handle("GET /api/v1/notifications/{notificationId}", authenticator.RequireAuth(handler.GetNotification(notifications)))
 	mux.Handle("GET /api/v1/notifications", authenticator.RequireAuth(handler.ListMyNotifications(notifications)))
 }
