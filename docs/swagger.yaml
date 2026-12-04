@@ -325,6 +325,21 @@ definitions:
         example: pending
         type: string
     type: object
+  service.AgentSummary:
+    properties:
+      agent_type:
+        type: string
+      category:
+        type: string
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
 info:
   contact: {}
   description: Social networking component of the ODIN application.
@@ -1273,6 +1288,51 @@ paths:
       security:
       - BearerAuth: []
       summary: Update my profile
+      tags:
+      - profiles
+  /api/v1/profiles/me/agents:
+    get:
+      description: Returns a page of the agents the authenticated user has published,
+        newest first. Drafts are not included. The agents come from the marketplace
+        service; the user is taken from the JWT.
+      parameters:
+      - default: 20
+        description: Page size
+        in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      - default: 0
+        description: Number of agents to skip
+        in: query
+        minimum: 0
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/service.AgentSummary'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            type: string
+        "502":
+          description: Bad Gateway
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get my agents
       tags:
       - profiles
   /api/v1/profiles/me/bookmarks:

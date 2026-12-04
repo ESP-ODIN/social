@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -20,6 +21,10 @@ type fakeMarketplaceClient struct {
 
 func (f *fakeMarketplaceClient) GetSavedAgents(_ string) ([]service.SavedAgent, error) {
 	return f.agents, f.err
+}
+
+func (f *fakeMarketplaceClient) GetAgentsByCreator(context.Context, string, int, int) ([]service.AgentSummary, error) {
+	return nil, errors.New("unexpected GetAgentsByCreator call")
 }
 
 func TestListMyBookmarks(t *testing.T) {

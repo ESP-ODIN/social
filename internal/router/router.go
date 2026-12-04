@@ -22,6 +22,7 @@ func New(db handler.Pinger, posts service.PostService, likes service.LikeService
 	registerReportRoutes(mux, reports, authenticator)
 	registerSwaggerRoutes(mux)
 	registerProfileRoutes(mux, profiles, authenticator)
+	registerProfileAgentsRoutes(mux, marketplace, authenticator)
 	registerNotificationRoutes(mux, notifications, authenticator)
 	return mux
 }
