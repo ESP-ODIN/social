@@ -25,6 +25,10 @@ func (f *fakeReportService) Create(_ context.Context, _ string, _ uuid.UUID, _ d
 	return f.report, f.err
 }
 
+func (f *fakeReportService) CreateCommentReport(_ context.Context, _, _ string, _ uuid.UUID, _ dto.CreateReportRequest) (model.Report, error) {
+	return model.Report{}, nil
+}
+
 func TestCreateReport(t *testing.T) {
 	a := testutil.NewAuth(t)
 	userID := uuid.New()
