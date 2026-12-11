@@ -11,4 +11,5 @@ import (
 
 func registerReportRoutes(mux *http.ServeMux, reports service.ReportService, authenticator *authkit.Authenticator) {
 	mux.Handle("POST /api/v1/posts/{postId}/reports", authenticator.RequireAuth(handler.CreateReport(reports)))
+	mux.Handle("POST /api/v1/posts/{postId}/comments/{commentId}/reports", authenticator.RequireAuth(handler.CreateCommentReport(reports)))
 }
