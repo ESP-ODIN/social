@@ -1011,6 +1011,67 @@ paths:
       summary: Create a reply
       tags:
       - comments
+  /api/v1/posts/{postId}/comments/{commentId}/reports:
+    post:
+      consumes:
+      - application/json
+      description: Reports a comment for the authenticated user. The comment must
+        belong to the given post. A user can only report a given comment once.
+      parameters:
+      - description: Post ID
+        format: uuid
+        in: path
+        name: postId
+        required: true
+        type: string
+      - description: Comment ID
+        format: uuid
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: Report details
+        in: body
+        name: report
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateReportRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.Report'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            type: string
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Report a comment
+      tags:
+      - reports
   /api/v1/posts/{postId}/likes:
     delete:
       description: Removes the authenticated user's like from a post.

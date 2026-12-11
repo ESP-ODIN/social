@@ -265,6 +265,44 @@ Report a post. A user can only report a given post once.
 
 ---
 
+## POST /api/v1/posts/{postId}/comments/{commentId}/reports (authenticated)
+
+Report a comment. The comment must belong to the given post. A user can only report a given comment once.
+
+**Path parameters:**
+
+| Param | Type | Rules |
+| --- | --- | --- |
+| `postId` | string | Required. Valid non-nil UUID. |
+| `commentId` | string | Required. Valid non-nil UUID. |
+
+**Request body:**
+
+| Field | Type | Rules |
+| --- | --- | --- |
+| `reason` | string | Required. One of: `spam`, `abuse`, `other`. |
+| `details` | string | Optional. Free-text description. |
+
+**Responses:**
+
+| Status | Description |
+| --- | --- |
+| `201 Created` | Returns the created report (with `comment_id`, without `post_id`). |
+| `400 Bad Request` | Invalid post/comment ID, missing/invalid reason, invalid JSON. |
+| `401 Unauthorized` | Missing or invalid JWT. |
+| `404 Not Found` | Comment does not exist or does not belong to the given post. |
+| `409 Conflict` | User already reported this comment. |
+| `413 Request Entity Too Large` | Body exceeds 1 MiB. |
+| `500 Internal Server Error` | Unexpected error (logged server-side). |
+
+**Notes:**
+
+- Same logic as `POST /api/v1/posts/{postId}/reports`, applied to a comment.
+- The report table stores either `post_id` or `comment_id`, never both (enforced by a CHECK constraint).
+- A unique constraint on `(reporter_id, comment_id)` prevents duplicate reports.
+
+---
+
 ## GET /api/v1/profiles/me/bookmarks (authenticated)
 
 List the authenticated user's bookmarks.
