@@ -25,6 +25,15 @@ func (r *fakeReportRepo) Create(_ context.Context, rep model.Report) (model.Repo
 	return rep, nil
 }
 
+func (r *fakeReportRepo) CreateCommentReport(_ context.Context, _ string, rep model.Report) (model.Report, error) {
+	if r.err != nil {
+		return model.Report{}, r.err
+	}
+	rep.ID = uuid.NewString()
+	rep.Status = "pending"
+	return rep, nil
+}
+
 func TestReportService_Create_Success(t *testing.T) {
 	svc := NewReportService(&fakeReportRepo{})
 	report, err := svc.Create(context.Background(), uuid.NewString(), uuid.New(), dto.CreateReportRequest{Reason: "spam"})
